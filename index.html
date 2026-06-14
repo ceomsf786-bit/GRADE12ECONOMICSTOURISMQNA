@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 12 Economics Tourism Active Recall</title>
+<style>
+:root {
+  --bg:#f5f7fb; --card:#ffffff; --text:#172033; --muted:#667085;
+  --accent:#176b87; --accent2:#64ccc5; --ok:#16794b; --warn:#b54708;
+  --border:#d9e2ec; --shadow:0 12px 30px rgba(23,32,51,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#eef7f7,#f7f4ef);color:var(--text);min-height:100vh}
+header{background:linear-gradient(135deg,#0f4c5c,#176b87);color:white;padding:28px 18px}
+.header-inner{max-width:1100px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.7rem)}
+.subtitle{opacity:.9;max-width:800px;line-height:1.5}
+main{max-width:1100px;margin:22px auto;padding:0 16px 40px}
+.panel{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:18px}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+select,input,button{font:inherit}
+select,input[type="search"]{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--text)}
+button{border:0;border-radius:10px;padding:11px 14px;cursor:pointer;font-weight:700}
+.primary{background:var(--accent);color:white}
+.secondary{background:#e8f4f4;color:#0f4c5c}
+.ghost{background:#f2f4f7;color:#344054}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:11px;text-align:center}
+.stat strong{display:block;font-size:1.25rem}
+.progress-wrap{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:12px}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.25s}
+.card{min-height:390px;display:flex;flex-direction:column;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.badge{font-size:.82rem;padding:5px 9px;border-radius:999px;background:#edf7f7;color:#0f4c5c;border:1px solid #cce7e4}
+.question-number{color:var(--muted);font-weight:700}
+.question{font-size:clamp(1.35rem,3vw,2rem);line-height:1.35;margin:18px 0}
+.prompt{color:var(--muted);font-size:.95rem}
+.answer-box{display:none;margin-top:18px;background:#f7fbfb;border-left:5px solid var(--accent);padding:16px;border-radius:10px}
+.answer-box.show{display:block}
+.answer-box ul{margin:8px 0 0;padding-left:22px;line-height:1.65}
+.hint{margin-top:12px;color:#475467;font-style:italic}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.rating{display:none;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rating.show{display:flex}
+.rate-again{background:#fee4e2;color:#b42318}
+.rate-hard{background:#fff1d6;color:#b54708}
+.rate-good{background:#dff7ea;color:#067647}
+.rate-easy{background:#dcecff;color:#175cd3}
+.keyboard{color:var(--muted);font-size:.84rem;margin-top:10px}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.review-list{display:none;max-height:300px;overflow:auto}
+.review-list.show{display:block}
+.review-item{padding:10px 0;border-bottom:1px solid var(--border)}
+@media(max-width:800px){
+  .controls{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){
+  .controls{grid-template-columns:1fr}
+  .question{font-size:1.35rem}
+  .actions button,.rating button{flex:1}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>Tourism Active Recall</h1>
+    <div class="subtitle">Grade 12 Economics Paper 2. Includes past-exam questions, additional study-note questions and May/June 2026 prediction questions—without exact duplicates.</div>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="controls">
+      <select id="sourceFilter"><option value="">All sources</option></select>
+      <select id="topicFilter"><option value="">All topics</option></select>
+      <select id="marksFilter">
+        <option value="">All mark values</option>
+        <option value="1">1 mark</option><option value="2">2 marks</option>
+        <option value="4">4 marks</option><option value="8">8 marks</option>
+        <option value="10">10 marks</option><option value="26">26 marks</option>
+      </select>
+      <input id="search" type="search" placeholder="Search questions">
+      <button class="secondary" id="shuffleBtn">Shuffle</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong id="totalStat">0</strong><span>in this set</span></div>
+      <div class="stat"><strong id="seenStat">0</strong><span>answered</span></div>
+      <div class="stat"><strong id="masteredStat">0</strong><span>good/easy</span></div>
+      <div class="stat"><strong id="accuracyStat">0%</strong><span>mastery rate</span></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </section>
+
+  <section class="panel card" id="card">
+    <div id="cardContent"></div>
+    <div>
+      <div class="actions">
+        <button class="primary" id="revealBtn">Reveal answer</button>
+        <button class="ghost" id="prevBtn">Previous</button>
+        <button class="secondary" id="nextBtn">Next</button>
+        <button class="ghost" id="randomBtn">Random question</button>
+      </div>
+      <div class="rating" id="ratingBox">
+        <button class="rate-again" data-rating="again">Again</button>
+        <button class="rate-hard" data-rating="hard">Hard</button>
+        <button class="rate-good" data-rating="good">Good</button>
+        <button class="rate-easy" data-rating="easy">Easy</button>
+      </div>
+      <div class="keyboard">Keyboard: Space = reveal · ←/→ = move · 1–4 = rate after revealing</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <button class="secondary" id="toggleReview">Show difficult questions</button>
+    <button class="ghost" id="resetBtn">Reset saved progress</button>
+    <div class="review-list" id="reviewList"></div>
+  </section>
+</main>
+
+<script>
+const QUESTIONS = [{"source": "May/June 2023 exam", "topic": "Concepts & types", "marks": 2, "q": "What is transit tourism?", "a": ["Tourists travel through a country on the way to another destination.", "They do not stay there as their final destination."], "hint": "Transit = passing through."}, {"source": "May/June 2023 exam", "topic": "Concepts & types", "marks": 1, "q": "What is domestic tourism?", "a": ["Residents travel within the borders of their own country."], "hint": "Domestic = inside the home country."}, {"source": "May/June 2023 exam", "topic": "Effects & benefits", "marks": 2, "q": "How does tourism contribute positively to gross domestic product (GDP)?", "a": ["Tourist spending increases the value of services and goods produced in the economy.", "This raises national output and GDP."], "hint": "Spending → production → GDP."}, {"source": "May/June 2023 exam", "topic": "World Heritage & IKS", "marks": 1, "q": "Name one World Heritage Site in South Africa.", "a": ["Any valid example, such as Robben Island, Mapungubwe, the Cradle of Humankind, iSimangaliso Wetland Park or uKhahlamba-Drakensberg Park."], "hint": "Learn at least two cultural and two natural sites."}, {"source": "May/June 2023 exam", "topic": "World Heritage & IKS", "marks": 2, "q": "Briefly describe indigenous knowledge systems (IKS).", "a": ["The culture, history, environment, practices and skills that are unique to local or indigenous communities."], "hint": "IKS = local culture + knowledge + practices."}, {"source": "May/June 2023 exam", "topic": "Infrastructure & investment", "marks": 2, "q": "Explain one benefit of investing in tourism infrastructure.", "a": ["It improves access, transport, accommodation or services at destinations.", "This attracts more tourists and increases tourist spending."], "hint": "Better facilities attract more visitors."}, {"source": "May/June 2023 exam", "topic": "Environment & sustainability", "marks": 4, "q": "How can tourism activities create environmental stress?", "a": ["Tourists may increase littering, pollution and waste.", "Construction can destroy habitats and biodiversity.", "Heavy use of water and energy may deplete resources.", "Crowding may cause erosion and damage sensitive sites."], "hint": "Waste, habitat, resources, erosion."}, {"source": "May/June 2023 exam", "topic": "Employment & poverty", "marks": 8, "q": "Why is tourism important in alleviating poverty in developing countries?", "a": ["Creates direct and indirect jobs.", "Provides income to households and informal traders.", "Encourages entrepreneurship and SMMEs.", "Brings development to rural areas.", "Creates opportunities for women and young people.", "Improves infrastructure used by local communities.", "Earns foreign exchange.", "Tourist spending has a multiplier effect."], "hint": "Jobs, income, business, rural development."}, {"source": "May/June 2023 exam", "topic": "South Africa tourism profile", "marks": 2, "q": "Why do international tourists prefer South Africa as a destination?", "a": ["South Africa offers diverse scenery, wildlife, culture and climate.", "A favourable exchange rate can make the country good value for foreign tourists."], "hint": "Variety + value for money."}, {"source": "May/June 2023 exam", "topic": "Concepts & types", "marks": 1, "q": "Give one example of ecotourism in South Africa.", "a": ["Visiting a natural area such as the Kruger National Park, Drakensberg, Cape Floral Region or iSimangaliso Wetland Park."], "hint": "Eco = natural environment."}, {"source": "May/June 2023 exam", "topic": "Concepts & types", "marks": 2, "q": "Briefly describe leisure tourism.", "a": ["Travel for holidays, recreation, sport, relaxation or visiting friends and relatives."], "hint": "Leisure = free time and recreation."}, {"source": "May/June 2023 exam", "topic": "World Heritage & IKS", "marks": 2, "q": "Why are indigenous knowledge systems important to tourists?", "a": ["They offer authentic and unique cultural experiences.", "Tourists learn about local customs, food, beliefs, art, history and ways of life."], "hint": "IKS gives authenticity."}, {"source": "May/June 2023 exam", "topic": "Employment & poverty", "marks": 4, "q": "How does tourism help to reduce unemployment in South Africa?", "a": ["It creates direct jobs in accommodation, transport, restaurants and attractions.", "It creates indirect jobs in industries that supply tourism businesses.", "It also supports informal work and self-employment."], "hint": "Direct + indirect + informal jobs."}, {"source": "November 2023 exam", "topic": "Concepts & types", "marks": 2, "q": "Under which type of tourism do religious events fall?", "a": ["Cultural tourism."], "hint": "Religion is part of culture."}, {"source": "November 2023 exam", "topic": "Effects & benefits", "marks": 26, "q": "Examine in detail the effects of tourism.", "a": ["GDP and economic growth: tourist spending raises output.", "Employment: creates direct and indirect jobs.", "Poverty: provides income and development in rural areas.", "Externalities: may create both benefits and costs.", "Environment: may support conservation but also cause pollution and habitat damage.", "Investment: encourages infrastructure and private investment.", "Foreign exchange: inbound tourists bring foreign currency.", "Regional development: spreads activity to tourist destinations."], "hint": "GDP, jobs, poverty, externalities, environment, investment."}, {"source": "November 2023 exam", "topic": "Promotion & policy", "marks": 10, "q": "How can South Africa's tourism profile be used to promote tourism?", "a": ["Market the country's wildlife, scenery, coast and climate.", "Promote cultural diversity, heritage sites and IKS.", "Advertise value for money and favourable exchange rates.", "Promote festivals, museums, townships and cultural villages.", "Market natural and cultural World Heritage Sites.", "Use digital campaigns and accurate destination information.", "Promote less-known destinations to improve spatial distribution."], "hint": "Nature + culture + value + variety."}, {"source": "May/June 2024 exam", "topic": "Effects & benefits", "marks": 2, "q": "State any two effects of tourism.", "a": ["Any two valid effects: GDP growth, employment, poverty reduction, infrastructure development, foreign-exchange earnings, environmental damage or cultural effects."], "hint": "Effects can be positive or negative."}, {"source": "May/June 2024 exam", "topic": "Concepts & measurement", "marks": 1, "q": "What is outbound tourism?", "a": ["Residents of a country travelling to another country."], "hint": "Outbound = leaving the country."}, {"source": "May/June 2024 exam", "topic": "Concepts & measurement", "marks": 1, "q": "State one criterion used to measure tourism.", "a": ["Any one: a purpose for the visit; no remuneration from the destination; minimum stay of one night; maximum stay of one year."], "hint": "Purpose, no pay, one night, one year."}, {"source": "May/June 2024 exam", "topic": "South Africa tourism profile", "marks": 4, "q": "How can increased tourism negatively affect the environment?", "a": ["More waste, noise and pollution may be produced.", "Natural habitats may be damaged by construction and overcrowding.", "Water and energy resources may be overused.", "Wildlife and vegetation may be disturbed."], "hint": "Pollution, habitats, resources, wildlife."}, {"source": "May/June 2024 exam", "topic": "Promotion & policy", "marks": 8, "q": "Briefly discuss marketing and spatial distribution as policies to promote tourism.", "a": ["Marketing: SA Tourism advertises destinations domestically and internationally and provides accurate information.", "Spatial distribution: promote lesser-known destinations, improve representative bodies and supporting services, and spread tourists across provinces and rural areas."], "hint": "Market the country; spread tourists geographically."}, {"source": "May/June 2024 exam", "topic": "World Heritage & IKS", "marks": 2, "q": "Name any two World Heritage Sites in South Africa.", "a": ["Any two valid examples, such as Robben Island, Mapungubwe, Cradle of Humankind, Vredefort Dome, iSimangaliso Wetland Park or uKhahlamba-Drakensberg Park."], "hint": "Memorise four examples."}, {"source": "May/June 2024 exam", "topic": "Infrastructure & investment", "marks": 8, "q": "How does infrastructure promote domestic tourism in South Africa?", "a": ["Good roads and transport improve access.", "Reliable water, electricity and communication improve visitor experience.", "Accommodation and recreational facilities attract tourists.", "Health, safety and emergency services support tourists.", "Infrastructure lowers travel inconvenience and expands destination choices.", "Facilities also benefit local communities."], "hint": "Access + services + accommodation + safety."}, {"source": "November 2024 exam", "topic": "Concepts & measurement", "marks": 2, "q": "What is the minimum length of stay for a person to be counted as a tourist?", "a": ["One night."], "hint": "Tourist = at least one overnight stay."}, {"source": "November 2024 exam", "topic": "Government & taxation", "marks": 2, "q": "Why does government levy taxes on tourism activities?", "a": ["To raise government revenue.", "To recover external costs and help pay for infrastructure and public facilities used by tourists."], "hint": "Revenue + external costs."}, {"source": "November 2024 exam", "topic": "Concepts & types", "marks": 2, "q": "Briefly describe domestic tourism.", "a": ["Residents travelling and staying at destinations within their own country."], "hint": "Domestic = within South Africa."}, {"source": "November 2024 exam", "topic": "Growth factors", "marks": 2, "q": "Explain the impact of a weaker rand on foreign tourist arrivals.", "a": ["South Africa becomes cheaper for foreign visitors.", "Their foreign currency buys more rand, which may increase arrivals and spending."], "hint": "Weak rand = better foreign value."}, {"source": "November 2024 exam", "topic": "Promotion & policy", "marks": 4, "q": "How can government encourage tourists to visit destinations across the whole country?", "a": ["Promote lesser-known destinations through marketing.", "Improve transport, accommodation and supporting services in different regions.", "Provide accurate information and competitive packages.", "Develop attractions in rural and less-visited areas."], "hint": "Promote and improve less-known places."}, {"source": "November 2024 exam", "topic": "South Africa tourism profile", "marks": 8, "q": "How can tourism activities negatively impact South Africa?", "a": ["Environmental pollution and habitat damage.", "Pressure on water, energy and infrastructure.", "Seasonal and low-paid employment.", "Leakage of profits to foreign-owned firms.", "Crime, overcrowding and cultural commodification.", "Higher local prices in tourist areas.", "Damage to heritage sites.", "Opportunity costs of public spending."], "hint": "Environment, jobs, leakage, prices, culture."}, {"source": "November 2024 exam", "topic": "Concepts & types", "marks": 2, "q": "Briefly describe paleo tourism.", "a": ["Tourism involving visits to fossil, archaeological and prehistoric sites, such as the Cradle of Humankind."], "hint": "Paleo = ancient life and fossils."}, {"source": "November 2024 exam", "topic": "Growth factors", "marks": 2, "q": "Explain how household income levels affect tourism.", "a": ["Higher disposable income allows households to spend more on travel and holidays.", "Low income limits domestic tourism because tourism is often a luxury expense."], "hint": "More disposable income = more travel."}, {"source": "November 2024 exam", "topic": "Growth factors", "marks": 4, "q": "Why might South Africans be discouraged from visiting domestic tourist sites?", "a": ["High transport, accommodation and entrance costs.", "Low disposable income or unemployment.", "Crime and safety concerns.", "Poor infrastructure or limited information about destinations."], "hint": "Cost, income, safety, access."}, {"source": "May/June 2025 exam", "topic": "Promotion & policy", "marks": 1, "q": "What is the purpose of the Sho't Left campaign?", "a": ["To make domestic travel more accessible and affordable and encourage South Africans to explore their own country."], "hint": "Sho't Left = domestic travel campaign."}, {"source": "May/June 2025 exam", "topic": "Concepts & types", "marks": 1, "q": "Which type of tourism involves experiencing a country's diverse natural beauty?", "a": ["Ecotourism."], "hint": "Natural beauty = eco."}, {"source": "May/June 2025 exam", "topic": "Effects & benefits", "marks": 26, "q": "Examine in detail the benefits of tourism.", "a": ["Households earn income and gain jobs and skills.", "Businesses gain sales, investment and entrepreneurial opportunities.", "Government earns tax revenue.", "Tourism brings foreign exchange.", "Infrastructure is developed and upgraded.", "GDP and economic growth increase.", "Rural areas and local communities may develop.", "Tourism can support conservation and cultural preservation."], "hint": "Households, business, state, infrastructure."}, {"source": "May/June 2025 exam", "topic": "World Heritage & IKS", "marks": 10, "q": "Analyse the importance of indigenous knowledge systems in promoting tourism.", "a": ["Offers authentic and unique experiences.", "Preserves and showcases customs, rituals and beliefs.", "Promotes indigenous art, music, dance, food and crafts.", "Strengthens cultural pride and identity.", "Creates income for rural communities and SMMEs.", "Supports cultural villages, museums, festivals and heritage sites.", "Differentiates South Africa from competing destinations."], "hint": "Authenticity + culture + income + uniqueness."}, {"source": "Tourism study notes", "topic": "Concepts & types", "marks": 1, "q": "What is community tourism?", "a": ["Tourism that allows visitors to experience the life, culture and activities of local communities, including townships and rural areas."], "hint": "Community tourism = local life."}, {"source": "Tourism study notes", "topic": "Concepts & measurement", "marks": 2, "q": "What is the tourism multiplier?", "a": ["Tourist spending is re-spent through the economy, so the total benefit becomes greater than the original amount spent."], "hint": "One tourist rand circulates many times."}, {"source": "Tourism study notes", "topic": "Concepts & measurement", "marks": 1, "q": "What is a tourist-generating country?", "a": ["The country from which tourists originate."], "hint": "Generating = sends tourists."}, {"source": "Tourism study notes", "topic": "Concepts & measurement", "marks": 1, "q": "What is a destination country?", "a": ["The country that tourists visit."], "hint": "Destination = where they go."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 1, "q": "What is a uni-visa?", "a": ["A common visa accepted by participating countries, such as SADC countries, allowing easier regional travel."], "hint": "Uni = one visa for several countries."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 2, "q": "State two functions of the World Travel and Tourism Council (WTTC).", "a": ["Supervises and represents the tourism industry.", "Standardises activities.", "Conducts research on tourism."], "hint": "Supervise, standardise, research."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 1, "q": "Which department leads tourism policy at national level in South Africa?", "a": ["The National Department of Tourism."], "hint": "NDT directs national tourism policy."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 1, "q": "Which document is the starting point for tourism policy in South Africa?", "a": ["The White Paper on Tourism."], "hint": "White Paper = policy starting point."}, {"source": "Tourism study notes", "topic": "Concepts & measurement", "marks": 1, "q": "What is the maximum length of stay for tourism measurement?", "a": ["One consecutive year."], "hint": "Maximum = one year."}, {"source": "Tourism study notes", "topic": "Concepts & measurement", "marks": 1, "q": "Why must a tourist not earn remuneration at the destination?", "a": ["A tourist visits for leisure, business or other purposes but is not employed and paid by the destination."], "hint": "Tourist, not local employee."}, {"source": "Tourism study notes", "topic": "Concepts & types", "marks": 1, "q": "What is MICE tourism?", "a": ["Meetings, Incentives, Conferences and Exhibitions tourism."], "hint": "M-I-C-E."}, {"source": "Tourism study notes", "topic": "Tourism supply", "marks": 4, "q": "Name four enterprises that depend on tourism.", "a": ["Any four: hotels, guesthouses, restaurants, recreational facilities, travel agents, tour guides, car-hire firms, taxis, buses, retailers, information centres or tourism schools."], "hint": "Stay, eat, travel, guide."}, {"source": "Tourism study notes", "topic": "Growth factors", "marks": 2, "q": "How does reduced working time encourage tourism growth?", "a": ["People have more leisure time available for holidays and recreation.", "This increases the demand for travel."], "hint": "More free time = more travel."}, {"source": "Tourism study notes", "topic": "Growth factors", "marks": 2, "q": "How do cheaper flights promote tourism?", "a": ["They reduce the cost of travel.", "More households and international visitors can afford to travel."], "hint": "Lower travel cost expands demand."}, {"source": "Tourism study notes", "topic": "Growth factors", "marks": 4, "q": "Explain how improved communication and accommodation facilities promote tourism.", "a": ["Communication helps tourists obtain information, book and pay easily.", "Quality accommodation improves comfort and destination appeal.", "Both reduce inconvenience and increase confidence in travelling."], "hint": "Information + comfort."}, {"source": "Tourism study notes", "topic": "Growth factors", "marks": 2, "q": "Why does political stability encourage tourism?", "a": ["Tourists feel safer and more confident about visiting.", "Businesses are more willing to invest in tourism facilities."], "hint": "Stability creates confidence."}, {"source": "Tourism study notes", "topic": "Growth factors", "marks": 8, "q": "Discuss the reasons for the growth of tourism.", "a": ["Higher disposable income.", "More leisure time.", "Cheaper and improved transport.", "Better communication and accommodation.", "More advertising and promotion.", "Favourable exchange rates.", "Political stability.", "Growth of MICE tourism.", "Improved infrastructure.", "Global travel trends and regional cooperation."], "hint": "Income, time, travel, promotion, stability."}, {"source": "Tourism study notes", "topic": "Employment & poverty", "marks": 2, "q": "Why is tourism regarded as labour intensive?", "a": ["It requires many workers to provide personal services in accommodation, food, transport, attractions and guiding.", "More jobs can be created per unit of capital invested."], "hint": "Tourism needs people to serve people."}, {"source": "Tourism study notes", "topic": "Employment & poverty", "marks": 4, "q": "Distinguish between direct and indirect employment created by tourism.", "a": ["Direct employment occurs in businesses serving tourists directly, such as hotels, restaurants and tour operators.", "Indirect employment occurs in supplier industries, such as farming, construction, laundry and food production."], "hint": "Direct serves tourists; indirect supplies tourism."}, {"source": "Tourism study notes", "topic": "Employment & poverty", "marks": 4, "q": "How can tourism empower women and young people?", "a": ["Creates employment and learnerships.", "Provides opportunities for crafts, food, guiding and accommodation businesses.", "Improves skills and access to income.", "Supports participation in rural and informal economies."], "hint": "Jobs, skills, businesses, income."}, {"source": "Tourism study notes", "topic": "Employment & poverty", "marks": 4, "q": "How can tourism reduce rural-to-urban migration?", "a": ["It creates jobs and income in rural tourist areas.", "It supports local businesses and services.", "People can remain in their communities rather than moving to cities for work."], "hint": "Rural jobs let people stay."}, {"source": "Tourism study notes", "topic": "Effects & benefits", "marks": 4, "q": "How does tourism create entrepreneurial opportunities?", "a": ["Tourist demand creates markets for accommodation, guiding, transport, food, crafts and entertainment.", "Small and informal businesses can enter with relatively limited capital.", "Tourist spending supports SMMEs."], "hint": "Tourists create many small markets."}, {"source": "Tourism study notes", "topic": "Effects & benefits", "marks": 4, "q": "Explain how tourism supports Black Economic Empowerment and SMME development.", "a": ["Tourism creates ownership, management and procurement opportunities for previously disadvantaged people.", "Government incentives and partnerships can support new enterprises.", "Local suppliers can enter tourism value chains."], "hint": "Ownership + procurement + new firms."}, {"source": "Tourism study notes", "topic": "Government & taxation", "marks": 4, "q": "Explain the dual purpose of tourism taxes.", "a": ["To raise revenue for government.", "To recover external costs and fund infrastructure and public amenities used by tourists."], "hint": "Revenue + recovery."}, {"source": "Tourism study notes", "topic": "Government & taxation", "marks": 4, "q": "What principles should guide tourism taxation?", "a": ["Equity: taxes should be fair.", "Efficiency: taxes may regulate tourist flows and recover costs.", "Simplicity: taxes should be easy to understand, pay and administer."], "hint": "Fair, effective, simple."}, {"source": "Tourism study notes", "topic": "Infrastructure & investment", "marks": 4, "q": "How can public-private partnerships develop tourist destinations?", "a": ["Government provides infrastructure, policy support or incentives.", "Private firms provide capital, expertise and profit-generating services.", "Risks and costs are shared.", "Development can happen faster and at a higher standard."], "hint": "Public support + private capital."}, {"source": "Tourism study notes", "topic": "Infrastructure & investment", "marks": 8, "q": "Discuss the importance of upgrading and expanding tourism infrastructure.", "a": ["Improves access through roads, airports and public transport.", "Provides reliable water, electricity and communication.", "Improves safety, health and emergency services.", "Raises the quality of accommodation and attractions.", "Supports rising visitor numbers.", "Encourages private investment.", "Benefits local residents.", "Spreads tourism to new destinations."], "hint": "Access, services, quality, investment."}, {"source": "Tourism study notes", "topic": "Environment & sustainability", "marks": 4, "q": "How can ethical tourism benefit local communities?", "a": ["Respects local culture and customs.", "Uses local workers and suppliers.", "Reinvests part of tourism income in the community.", "Protects natural and cultural attractions.", "Reduces exploitation and unequal benefit sharing."], "hint": "Respect, local benefit, protection."}, {"source": "Tourism study notes", "topic": "Environment & sustainability", "marks": 4, "q": "How can ecotourism contribute to conservation?", "a": ["Generates income for protected areas.", "Creates an economic reason to protect wildlife and habitats.", "Educates visitors about environmental responsibility.", "Supports local communities so they benefit from conservation."], "hint": "Income makes nature worth protecting."}, {"source": "Tourism study notes", "topic": "Environment & sustainability", "marks": 4, "q": "How can tourism construction permanently change the environment?", "a": ["Airports, highways, hotels and resorts may remove vegetation and habitats.", "Construction can cause erosion, noise, visual pollution and long-term land-use changes."], "hint": "Buildings change land permanently."}, {"source": "Tourism study notes", "topic": "World Heritage & IKS", "marks": 4, "q": "How do cultural villages promote tourism?", "a": ["They offer tourists authentic experiences of traditional food, dress, dance, rituals and crafts.", "They create income and jobs in rural communities.", "They preserve and showcase indigenous culture."], "hint": "Experience + income + preservation."}, {"source": "Tourism study notes", "topic": "World Heritage & IKS", "marks": 4, "q": "How do arts festivals strengthen South Africa's tourism profile?", "a": ["They attract domestic and international visitors.", "They showcase music, dance, theatre, crafts and local culture.", "Visitors also spend on transport, accommodation and food.", "They can promote towns and regions as destinations."], "hint": "Culture attracts visitors and spending."}, {"source": "Tourism study notes", "topic": "World Heritage & IKS", "marks": 4, "q": "How do World Heritage Sites strengthen South Africa's tourism profile?", "a": ["They signal international cultural or environmental significance.", "They attract visitors seeking unique heritage experiences.", "They improve global visibility and destination branding.", "They support conservation and local economic activity."], "hint": "Recognition + uniqueness + branding."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 4, "q": "How does SA Tourism promote domestic and international tourism?", "a": ["Domestically, it encourages South Africans to travel through campaigns such as Sho't Left.", "Internationally, it markets South Africa's attractions, value for money, climate, culture and scenery.", "It provides destination information and promotional campaigns."], "hint": "Domestic campaign + global marketing."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 8, "q": "How can spatial distribution of tourists be improved?", "a": ["Create representative tourism bodies.", "Market lesser-known destinations aggressively.", "Provide accurate information and competitive prices.", "Improve transport, accommodation and amenities.", "Develop attractions in rural and under-visited areas.", "Link destinations into routes and packages."], "hint": "Information, marketing, services, routes."}, {"source": "Tourism study notes", "topic": "Promotion & policy", "marks": 10, "q": "Evaluate the potential benefits of a common SADC visa.", "a": ["Makes regional travel simpler and faster.", "Reduces visa costs and administrative barriers.", "Encourages tourists to visit several countries in one trip.", "Increases regional spending and cooperation.", "Allows joint marketing of Southern Africa.", "Possible limitations include security concerns, uneven benefits and administrative coordination difficulties."], "hint": "Easy travel, multi-country trips, regional gains."}, {"source": "May/June 2026 prediction", "topic": "Growth factors", "marks": 26, "q": "Discuss in detail the reasons for the growth of the tourism industry.", "a": ["Increase in disposable income.", "Reduction in working hours and more leisure time.", "Improved transport and cheaper flights.", "Better communication and booking technology.", "Improved accommodation.", "More advertising and promotion.", "Favourable exchange rates.", "Political stability.", "Growth of meetings, incentives, conferences and exhibitions.", "Improved infrastructure and regional cooperation.", "Greater awareness of the benefits of travel."], "hint": "Income, time, transport, technology, promotion."}, {"source": "May/June 2026 prediction", "topic": "Employment & poverty", "marks": 10, "q": "Evaluate whether tourism growth always improves the living standards of local communities.", "a": ["Positive: jobs, income, SMMEs, infrastructure, skills and rural development.", "Negative: seasonal work, low wages, profit leakage, higher local prices, displacement and environmental damage.", "Judgement: benefits are strongest when communities participate, local suppliers are used and tourism is sustainably managed."], "hint": "Balance benefits against costs."}, {"source": "May/June 2026 prediction", "topic": "Promotion & policy", "marks": 26, "q": "Discuss in detail the tourism policies used to develop and promote tourism in South Africa.", "a": ["Domestic and international marketing.", "Spatial distribution of tourists.", "Representative tourism bodies.", "Accurate destination information.", "Improvement of supporting services.", "Fair and efficient tourism taxation.", "Infrastructure expansion and maintenance.", "Public-private partnerships.", "Financial incentives for tourism investment.", "Development of cultural, ecological and rural attractions."], "hint": "Marketing, distribution, tax, infrastructure, partnerships."}, {"source": "May/June 2026 prediction", "topic": "Environment & sustainability", "marks": 10, "q": "Assess whether ecotourism can generate income without damaging the natural environment.", "a": ["Yes, if visitor numbers are controlled, income funds conservation, local communities benefit and strict environmental rules apply.", "However, transport, construction, waste and overcrowding can still damage ecosystems.", "Conclusion: ecotourism is sustainable only with careful planning, monitoring and reinvestment."], "hint": "Income is possible, but only with controls."}, {"source": "May/June 2026 prediction", "topic": "Community development", "marks": 26, "q": "Discuss in detail how tourism contributes to rural and community development.", "a": ["Creates direct and indirect jobs.", "Generates household and business income.", "Supports crafts, food, guiding and accommodation enterprises.", "Develops roads, water, communication and public facilities.", "Promotes culture and IKS.", "Encourages women and youth participation.", "Reduces rural-to-urban migration.", "Supports conservation and heritage.", "Spreads economic activity geographically."], "hint": "Jobs, business, infrastructure, culture, inclusion."}, {"source": "May/June 2026 prediction", "topic": "Community development", "marks": 10, "q": "Suggest ways to ensure that local communities receive a fair share of tourism income.", "a": ["Employ local residents.", "Buy from local suppliers.", "Support community-owned businesses.", "Share revenue from attractions.", "Provide training and finance.", "Consult communities in planning.", "Protect local land and cultural rights.", "Reinvest tourism revenue in local services."], "hint": "Local jobs, local ownership, local spending."}, {"source": "May/June 2026 prediction", "topic": "Effects & benefits", "marks": 10, "q": "Evaluate the contribution of the tourism multiplier to economic growth and employment.", "a": ["Tourist spending becomes income for hotels, restaurants and transport firms.", "These businesses pay wages and buy from suppliers.", "Workers and suppliers re-spend income, creating further demand.", "This raises production, GDP and employment.", "The effect is weaker when profits and imports leak out of the economy."], "hint": "Spend → income → re-spend, minus leakage."}, {"source": "May/June 2026 prediction", "topic": "Promotion & policy", "marks": 10, "q": "How can South Africa use cultural industries to attract more international tourists?", "a": ["Market music, dance, crafts, film, literature, food and festivals.", "Package cultural attractions with heritage routes and local tours.", "Use digital promotion and international events.", "Support authentic community participation.", "Protect intellectual property and ensure local creators benefit."], "hint": "Package and market authentic culture."}];
+let filtered = [];
+let index = 0;
+let revealed = false;
+let shuffled = false;
+const state = JSON.parse(localStorage.getItem('tourismRecallState') || '{}');
+
+const el = id => document.getElementById(id);
+const sourceFilter=el('sourceFilter'), topicFilter=el('topicFilter'), marksFilter=el('marksFilter'), search=el('search');
+
+function unique(key) { return [...new Set(QUESTIONS.map(q=>q[key]))].sort(); }
+unique('source').forEach(v=>sourceFilter.insertAdjacentHTML('beforeend',`<option>${v}</option>`));
+unique('topic').forEach(v=>topicFilter.insertAdjacentHTML('beforeend',`<option>${v}</option>`));
+
+function qid(q) { return btoa(unescape(encodeURIComponent(q.source+'|'+q.q))).replace(/=+$/,''); }
+function save() { localStorage.setItem('tourismRecallState', JSON.stringify(state)); }
+
+function applyFilters() {
+  const s=sourceFilter.value, t=topicFilter.value, m=marksFilter.value, term=search.value.toLowerCase().trim();
+  filtered = QUESTIONS.filter(q =>
+    (!s || q.source===s) &&
+    (!t || q.topic===t) &&
+    (!m || String(q.marks)===m) &&
+    (!term || q.q.toLowerCase().includes(term) || q.a.join(' ').toLowerCase().includes(term))
+  );
+  if(shuffled) filtered.sort(()=>Math.random()-.5);
+  index=0; revealed=false; render();
+}
+
+function render() {
+  const content=el('cardContent');
+  if(!filtered.length) {
+    content.innerHTML='<div class="empty"><h2>No questions found</h2><p>Change the filters or search term.</p></div>';
+    el('revealBtn').disabled=true; el('ratingBox').classList.remove('show'); updateStats(); return;
+  }
+  el('revealBtn').disabled=false;
+  index=(index+filtered.length)%filtered.length;
+  const q=filtered[index], id=qid(q), rating=state[id]?.rating;
+  content.innerHTML=`
+    <div>
+      <div class="question-number">Question ${index+1} of ${filtered.length}</div>
+      <div class="meta">
+        <span class="badge">${q.source}</span>
+        <span class="badge">${q.topic}</span>
+        <span class="badge">${q.marks} mark${q.marks===1?'':'s'}</span>
+        ${rating?`<span class="badge">Last rating: ${rating}</span>`:''}
+      </div>
+      <div class="question">${q.q}</div>
+      <div class="prompt">Say or write your answer before revealing the memo.</div>
+      <div class="answer-box ${revealed?'show':''}" id="answerBox">
+        <strong>Memo answer</strong>
+        <ul>${q.a.map(x=>`<li>${x}</li>`).join('')}</ul>
+        <div class="hint"><strong>Memory cue:</strong> ${q.hint}</div>
+      </div>
+    </div>`;
+  el('revealBtn').textContent=revealed?'Hide answer':'Reveal answer';
+  el('ratingBox').classList.toggle('show',revealed);
+  updateStats(); updateReview();
+}
+
+function updateStats() {
+  const ids=filtered.map(qid);
+  const answered=ids.filter(id=>state[id]).length;
+  const mastered=ids.filter(id=>['good','easy'].includes(state[id]?.rating)).length;
+  el('totalStat').textContent=filtered.length;
+  el('seenStat').textContent=answered;
+  el('masteredStat').textContent=mastered;
+  el('accuracyStat').textContent=answered?Math.round(mastered/answered*100)+'%':'0%';
+  el('progressBar').style.width=(filtered.length?answered/filtered.length*100:0)+'%';
+}
+
+function reveal() {
+  if(!filtered.length) return;
+  revealed=!revealed;
+  if(revealed) {
+    const id=qid(filtered[index]);
+    state[id]={...(state[id]||{}), seen:(state[id]?.seen||0)+1, lastSeen:Date.now()};
+    save();
+  }
+  render();
+}
+
+function move(step) { if(!filtered.length)return; index=(index+step+filtered.length)%filtered.length; revealed=false; render(); }
+function rate(value) {
+  const q=filtered[index], id=qid(q);
+  state[id]={...(state[id]||{}), rating:value, lastSeen:Date.now()};
+  save(); move(1);
+}
+
+function updateReview() {
+  const difficult=QUESTIONS.filter(q=>['again','hard'].includes(state[qid(q)]?.rating));
+  el('reviewList').innerHTML=difficult.length
+    ? difficult.map(q=>`<div class="review-item"><strong>${q.q}</strong><br><small>${q.source} · ${q.topic} · ${state[qid(q)].rating}</small></div>`).join('')
+    : '<div class="empty">No difficult questions saved yet.</div>';
+}
+
+[sourceFilter,topicFilter,marksFilter].forEach(x=>x.addEventListener('change',applyFilters));
+search.addEventListener('input',applyFilters);
+el('shuffleBtn').onclick=()=>{shuffled=true;applyFilters();};
+el('revealBtn').onclick=reveal;
+el('prevBtn').onclick=()=>move(-1);
+el('nextBtn').onclick=()=>move(1);
+el('randomBtn').onclick=()=>{if(filtered.length){index=Math.floor(Math.random()*filtered.length);revealed=false;render();}};
+document.querySelectorAll('[data-rating]').forEach(b=>b.onclick=()=>rate(b.dataset.rating));
+el('toggleReview').onclick=()=>{
+  el('reviewList').classList.toggle('show');
+  el('toggleReview').textContent=el('reviewList').classList.contains('show')?'Hide difficult questions':'Show difficult questions';
+};
+el('resetBtn').onclick=()=>{
+  if(confirm('Reset all saved progress and ratings?')) {
+    Object.keys(state).forEach(k=>delete state[k]); save(); render();
+  }
+};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT' || e.target.tagName==='SELECT') return;
+  if(e.code==='Space'){e.preventDefault();reveal();}
+  if(e.key==='ArrowRight')move(1);
+  if(e.key==='ArrowLeft')move(-1);
+  if(revealed && ['1','2','3','4'].includes(e.key)) rate({'1':'again','2':'hard','3':'good','4':'easy'}[e.key]);
+});
+applyFilters();
+</script>
+</body>
+</html>
